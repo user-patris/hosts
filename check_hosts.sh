@@ -12,12 +12,28 @@ verifica_ip() {
     return 0
 }
 
-while read -r ip rest; do
-    [[ -z "$ip" || "$ip" == \#* ]] && continue
+verifica_dns() {
+    local host="$1"
+    local ip="$2"
+    local dns="$3"
 
-    if verifica_ip "$ip"; then
-        echo "OK: $ip ($rest)"
-    else
-        echo "INVALID: $ip ($rest)"
+    if ! verifica_ip "$ip"; then
+        echo "IP invalid: $ip"
+        return 1
     fi
+
+    if nslookup "$host" "$dns" 2>/dev/null | grep -q "Address: $ip"; then
+        echo "OK DNS: $host are IP-ul $ip pe serverul $dns"
+        return 0
+    else
+        echo "EROARE DNS: $host nu corespunde cu $ip pe serverul $dns"
+        return 1
+    fi
+}
+
+DNS_SERVER="${1:-8.8.8.8}"
+
+while read -r ip host rest; do
+    [[ -z "$ip" || "$ip" == \#* ]] && continue
+    verifica_dns "$host" "$ip" "$DNS_SERVER"
 done < /etc/hosts
