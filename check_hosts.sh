@@ -37,3 +37,4 @@ while read -r ip host rest; do
     [[ -z "$ip" || "$ip" == \#* ]] && continue
     verifica_dns "$host" "$ip" "$DNS_SERVER"
 done < /etc/hosts
+echo "Modificat de Hirceanu Patricia"
